@@ -175,6 +175,9 @@ router.post("/:id/edit", async (req, res, next) => {
     const task = await findOwnedTask(pool, req.params.id, req.user.id);
 
     if (!task) {
+      if (req.xhr) {
+        return res.status(404).json({ errors: ["Task not found."] });
+      }
       return res.status(404).render("tasks/not-found");
     }
 
@@ -182,6 +185,9 @@ router.post("/:id/edit", async (req, res, next) => {
     errors.push(...validateSelectedCategory(normalizedCategoryId, categories));
 
     if (errors.length > 0) {
+      if (req.xhr) {
+        return res.status(400).json({ errors });
+      }
       return res.status(400).render("tasks/edit", {
         errors,
         statuses: TASK_STATUSES,
@@ -207,6 +213,9 @@ router.post("/:id/edit", async (req, res, next) => {
          WHERE TaskID = @TaskID AND UserID = @UserID`
       );
 
+    if (req.xhr) {
+      return res.json({ success: true });
+    }
     res.redirect("/tasks");
   } catch (err) {
     next(err);
